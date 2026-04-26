@@ -1,0 +1,48 @@
+// Variables
+double distance, duration;
+double timee = 0;
+double n1, n2;
+double x1, x2;
+double Speed_;
+int flag = 0;
+
+// Inside loop()
+
+// Trigger ultrasonic sensor
+digitalWrite(TRIGGERPIN, LOW);
+delayMicroseconds(2);
+digitalWrite(TRIGGERPIN, HIGH);
+delayMicroseconds(10);
+digitalWrite(TRIGGERPIN, LOW);
+
+// Read echo
+duration = pulseIn(ECHOPIN, HIGH);
+
+// Convert to distance (cm)
+distance = (duration / 2.0) / 29.1;
+
+// Increment time (approx loop time)
+timee += 0.0071;
+
+// Detect start point
+if (distance > 15 && distance < 20 && flag == 0) {
+    n1 = timee;
+    x1 = distance;
+    flag = 1;
+}
+
+// Detect end point
+if (distance <= 5 && flag == 1) {
+    n2 = timee;
+    x2 = distance;
+
+    // Speed calculation
+    Speed_ = (x1 - x2) / ((n2 - n1) * 100);
+
+    // Reset
+    timee = 0;
+    flag = 0;
+
+    Serial.print("Speed: ");
+    Serial.println(Speed_);
+}
