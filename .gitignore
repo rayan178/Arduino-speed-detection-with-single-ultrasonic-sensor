@@ -1,69 +1,48 @@
-# Prerequisites
-*.d
+// Variables
+double distance, duration;
+double timee = 0;
+double n1, n2;
+double x1, x2;
+double Speed_;
+int flag = 0;
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+// Inside loop()
 
-# Precompiled Headers
-*.gch
-*.pch
+// Trigger ultrasonic sensor
+digitalWrite(TRIGGERPIN, LOW);
+delayMicroseconds(2);
+digitalWrite(TRIGGERPIN, HIGH);
+delayMicroseconds(10);
+digitalWrite(TRIGGERPIN, LOW);
 
-# Linker files
-*.ilk
+// Read echo
+duration = pulseIn(ECHOPIN, HIGH);
 
-# Debugger Files
-*.pdb
+// Convert to distance (cm)
+distance = (duration / 2.0) / 29.1;
 
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
+// Increment time (approx loop time)
+timee += 0.0071;
 
+// Detect start point
+if (distance > 15 && distance < 20 && flag == 0) {
+    n1 = timee;
+    x1 = distance;
+    flag = 1;
+}
 
-# Fortran module files
-*.mod
-*.smod
+// Detect end point
+if (distance <= 5 && flag == 1) {
+    n2 = timee;
+    x2 = distance;
 
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
+    // Speed calculation
+    Speed_ = (x1 - x2) / ((n2 - n1) * 100);
 
-# Executables
-*.exe
-*.out
-*.app
+    // Reset
+    timee = 0;
+    flag = 0;
 
-# Build directories
-build/
-Build/
-build-*/
-
-# CMake generated files
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-install_manifest.txt
-compile_commands.json
-
-# Temporary files
-*.tmp
-*.log
-*.bak
-*.swp
-
-# vcpkg
-vcpkg_installed/
-
-# debug information files
-*.dwo
-
-# test output & cache
-Testing/
-.cache/
+    Serial.print("Speed: ");
+    Serial.println(Speed_);
+}
